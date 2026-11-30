@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lineage-LM</title>
+<meta name="description" content="From Enterprise Pipelines to Agent Context: Distilling Compact Models for Schema Lineage (AABA4ET @ NeurIPS 2026).">
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #eef3f7;
+    --ink: #20282f;
+    --ink-2: #4b5660;
+    --accent: #315f7d;
+    --venue: #855b2d;
+    --rule: #d5dce2;
+    --chip-bg: #315f7d;
+    --chip-ink: #ffffff;
+    --chip-off-bg: #e4e8eb;
+    --chip-off-ink: #6b7680;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #12171b;
+      --surface: #1b242b;
+      --ink: #e6ebef;
+      --ink-2: #a9b4bd;
+      --accent: #8fb6d1;
+      --venue: #d2a774;
+      --rule: #2c3840;
+      --chip-bg: #8fb6d1;
+      --chip-ink: #12171b;
+      --chip-off-bg: #26313a;
+      --chip-off-ink: #8a96a0;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #12171b; --surface: #1b242b; --ink: #e6ebef; --ink-2: #a9b4bd;
+    --accent: #8fb6d1; --venue: #d2a774; --rule: #2c3840;
+    --chip-bg: #8fb6d1; --chip-ink: #12171b; --chip-off-bg: #26313a; --chip-off-ink: #8a96a0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+    line-height: 1.55; -webkit-text-size-adjust: 100%;
+  }
+  main { max-width: 860px; margin: 0 auto; padding: 40px 16px 56px; }
+  .venue { color: var(--venue); font-weight: 700; font-size: 0.95rem; margin: 0 0 10px; }
+  h1 { font-size: clamp(1.6rem, 4.5vw, 2.4rem); line-height: 1.2; margin: 0 0 18px; letter-spacing: -0.01em; }
+  .authors { font-size: 1.1rem; margin: 0 0 4px; }
+  .authors span { margin-right: 1.1em; white-space: nowrap; }
+  .affil { color: var(--ink-2); font-size: 0.95rem; margin: 0 0 22px; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 32px; padding: 0; list-style: none; }
+  .links a, .links span {
+    display: inline-block; padding: 8px 16px; border-radius: 999px;
+    font-weight: 700; font-size: 0.95rem; text-decoration: none;
+  }
+  .links a { background: var(--chip-bg); color: var(--chip-ink); }
+  .links a:hover { filter: brightness(1.1); }
+  .links span { background: var(--chip-off-bg); color: var(--chip-off-ink); }
+  .links small { font-weight: 400; }
+  .tldr { background: var(--surface); border-top: 6px solid var(--accent); padding: 20px 20px 22px; border-radius: 4px; }
+  .tldr p { margin: 0 0 18px; font-size: 1.08rem; }
+  .tldr b { color: var(--accent); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .stat .num { font-size: clamp(1.5rem, 4.6vw, 2.1rem); font-weight: 800; color: var(--accent); line-height: 1.1; }
+  .stat .num small { font-size: 0.6em; }
+  .stat .cap { color: var(--ink-2); font-size: 0.88rem; margin-top: 4px; }
+  @media (max-width: 560px) { .stats { grid-template-columns: 1fr; } }
+  .soon { margin: 28px 0 0; color: var(--ink-2); }
+  footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--rule); color: var(--ink-2); font-size: 0.9rem; }
+  footer a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <p class="venue">AABA4ET &middot; NeurIPS 2026 Workshop &middot; Sydney</p>
+  <h1>From Enterprise Pipelines to Agent Context: Distilling Compact Models for Schema Lineage</h1>
+  <p class="authors">
+    <span>Yi-Wei Chen<sup>1</sup></span><span>Jiaqi Yin<sup>2</sup></span><span>Meng-Lung Lee<sup>2</sup></span><span>Xiya Liu<sup>1</sup></span>
+  </p>
+  <p class="affil"><sup>1</sup>Microsoft &nbsp;&nbsp; <sup>2</sup>Individual Researcher</p>
+
+  <ul class="links">
+    <li><a href="https://openreview.net/forum?id=k2hoYEAt0N">OpenReview</a></li>
+    <li><span>arXiv <small>soon</small></span></li>
+    <li><span>Code <small>soon</small></span></li>
+    <li><span>Model <small>soon</small></span></li>
+    <li><span>Poster <small>soon</small></span></li>
+  </ul>
+
+  <section class="tldr" aria-label="Summary">
+    <p>A <b>7B model</b>, distilled from GPT-4.1 traces and tuned with a new <b>Graded SLiCE</b> reward,
+      extracts schema lineage from enterprise pipeline code at <b>GPT-4o level</b>, and that lineage
+      nearly <b>triples</b> a text-to-SQL agent&rsquo;s accuracy.</p>
+    <div class="stats">
+      <div class="stat"><div class="num">0.584 <small>vs</small> 0.576</div>
+        <div class="cap">pipeline-macro SLiCE, 7B specialist vs. GPT-4o</div></div>
+      <div class="stat"><div class="num">27% &rarr; 75%</div>
+        <div class="cap">text-to-SQL accuracy on lineage-dependent questions</div></div>
+      <div class="stat"><div class="num">1.6 GPU-h</div>
+        <div class="cap">one H100 to train (SFT + GRPO); runs fully local</div></div>
+    </div>
+  </section>
+
+  <p class="soon">The full project page, code, and model checkpoint are on the way.</p>
+
+  <footer>
+    Contact: <a href="mailto:yiweichen@microsoft.com">yiweichen@microsoft.com</a>
+    &middot; <a href="mailto:feberium@gmail.com">feberium@gmail.com</a>
+  </footer>
+</main>
+</body>
+</html>
