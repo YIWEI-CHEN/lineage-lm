@@ -16,7 +16,11 @@ nearly **triples** a text-to-SQL agent's accuracy.
 
 ## Model
 
-The model checkpoint is coming soon.
+The model checkpoint is coming soon on Hugging Face. It is Qwen2.5-Coder-7B fine-tuned with
+SFT and GRPO, with the LoRA adapter merged into the base weights (BF16), so it loads directly
+with `transformers`. Given a pipeline script and one target column, it returns the column's
+source columns, source tables, transformations, and aggregations. The model card will describe
+the prompt format and include a usage example.
 
 ## Citation
 
