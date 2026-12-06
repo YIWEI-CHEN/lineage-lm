@@ -59,7 +59,7 @@ form published in the paper's appendix.
 ```python
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-model_id = "feberium/lineage-lm"
+model_id = "feberium/lineage-lm-7B"
 tokenizer = AutoTokenizer.from_pretrained(model_id)
 model = AutoModelForCausalLM.from_pretrained(model_id, torch_dtype="auto", device_map="auto")
 

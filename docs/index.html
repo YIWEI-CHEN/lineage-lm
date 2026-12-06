@@ -9,6 +9,7 @@
   :root {
     --bg: #ffffff;
     --surface: #eef3f7;
+    --code-bg: #f5f7f9;
     --ink: #20282f;
     --ink-2: #4b5660;
     --accent: #315f7d;
@@ -16,24 +17,35 @@
     --rule: #d5dce2;
     --chip-off-bg: #e4e8eb;
     --chip-off-ink: #6b7680;
+    /* lineage components, as on the poster */
+    --c-col: #315f7d;
+    --c-tbl: #426b54;
+    --c-trf: #855b2d;
+    --c-agg: #4b5660;
+    /* chart bars */
+    --bar-ours: #315f7d;
+    --bar-ours-2: #8fb0c6;
+    --bar-other: #c9cfd5;
+    --bar-ref: #d8c3a8;
+    --bar-expert: #426b54;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #12171b;
-      --surface: #1b242b;
-      --ink: #e6ebef;
-      --ink-2: #a9b4bd;
-      --accent: #8fb6d1;
-      --venue: #d2a774;
-      --rule: #2c3840;
-      --chip-off-bg: #26313a;
-      --chip-off-ink: #8a96a0;
+      --bg: #12171b; --surface: #1b242b; --code-bg: #182027;
+      --ink: #e6ebef; --ink-2: #a9b4bd; --accent: #8fb6d1; --venue: #d2a774;
+      --rule: #2c3840; --chip-off-bg: #26313a; --chip-off-ink: #8a96a0;
+      --c-col: #8fb6d1; --c-tbl: #8fc2a3; --c-trf: #d2a774; --c-agg: #a9b4bd;
+      --bar-ours: #8fb6d1; --bar-ours-2: #4d6f86; --bar-other: #3a4650;
+      --bar-ref: #8a7356; --bar-expert: #6fa286;
     }
   }
   :root[data-theme="dark"] {
-    --bg: #12171b; --surface: #1b242b; --ink: #e6ebef; --ink-2: #a9b4bd;
-    --accent: #8fb6d1; --venue: #d2a774; --rule: #2c3840;
-    --chip-off-bg: #26313a; --chip-off-ink: #8a96a0;
+    --bg: #12171b; --surface: #1b242b; --code-bg: #182027;
+    --ink: #e6ebef; --ink-2: #a9b4bd; --accent: #8fb6d1; --venue: #d2a774;
+    --rule: #2c3840; --chip-off-bg: #26313a; --chip-off-ink: #8a96a0;
+    --c-col: #8fb6d1; --c-tbl: #8fc2a3; --c-trf: #d2a774; --c-agg: #a9b4bd;
+    --bar-ours: #8fb6d1; --bar-ours-2: #4d6f86; --bar-other: #3a4650;
+    --bar-ref: #8a7356; --bar-expert: #6fa286;
   }
   * { box-sizing: border-box; }
   body {
@@ -42,6 +54,9 @@
     line-height: 1.55; -webkit-text-size-adjust: 100%;
   }
   main { max-width: 860px; margin: 0 auto; padding: 40px 16px 56px; }
+  code, pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.88em; }
+
+  /* ---------- header ---------- */
   .venue { color: var(--venue); font-weight: 700; font-size: 0.95rem; margin: 0 0 10px; }
   .venue a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   .venue a:hover { text-decoration-thickness: 2px; }
@@ -69,8 +84,114 @@
     text-transform: uppercase; color: var(--accent);
   }
   .tldr p { margin: 0; font-size: 1.08rem; }
-  .soon { margin: 28px 0 0; color: var(--ink-2); }
-  footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--rule); color: var(--ink-2); font-size: 0.9rem; }
+
+  /* ---------- sections ---------- */
+  section.part { margin-top: 48px; }
+  section.part > h2 {
+    font-size: 1.45rem; line-height: 1.25; margin: 0 0 14px; padding-bottom: 8px;
+    border-bottom: 1px solid var(--rule);
+  }
+  section.part h3 { font-size: 1.08rem; margin: 26px 0 8px; }
+  section.part p { margin: 0 0 12px; }
+  .note { color: var(--ink-2); font-size: 0.9rem; }
+
+  /* task example */
+  pre.pipeline {
+    margin: 12px 0 8px; padding: 12px 14px; overflow-x: auto; background: var(--code-bg);
+    border-left: 4px solid var(--rule); border-radius: 4px; line-height: 1.5;
+  }
+  pre.pipeline .cm { color: var(--ink-2); font-style: italic; }
+  .target { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 0.92rem; margin-bottom: 14px; }
+  .lineage { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .lineage li { display: grid; grid-template-columns: 28px 9.5em 1fr; align-items: baseline; gap: 10px; }
+  .tag {
+    display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px;
+    border-radius: 4px; color: #fff; font-weight: 800; font-size: 0.9rem; align-self: center;
+  }
+  :root[data-theme="dark"] .tag { color: #12171b; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tag { color: #12171b; } }
+  .lineage .name { font-weight: 700; }
+  .lineage .val { min-width: 0; overflow-wrap: anywhere; }
+  @media (max-width: 560px) {
+    .lineage li { grid-template-columns: 28px 1fr; }
+    .lineage .val { grid-column: 2; }
+  }
+
+  /* framework diagram: one wide and one tall drawing, switched by width */
+  figure.framework { margin: 16px 0 8px; }
+  .dg { display: block; width: 100%; height: auto; font-family: inherit; }
+  .dg-tall { display: none; max-width: 380px; margin: 0 auto; }
+  @media (max-width: 640px) { .dg-wide { display: none; } .dg-tall { display: block; } }
+  .dg .lane { fill: var(--surface); stroke: var(--rule); stroke-width: 1; }
+  .dg .lane-label { fill: var(--ink-2); font-size: 11px; font-weight: 800; letter-spacing: 0.08em; }
+  .dg .node { fill: var(--bg); stroke: var(--ink-2); stroke-width: 1.3; }
+  .dg .node.model { stroke: var(--accent); stroke-width: 2.4; }
+  .dg .node.reward { stroke: var(--venue); stroke-width: 1.8; }
+  .dg .t { fill: var(--ink); font-size: 13px; font-weight: 700; text-anchor: middle; }
+  .dg .s { fill: var(--ink-2); font-size: 11px; text-anchor: middle; }
+  .dg .lbl { fill: var(--ink-2); font-size: 11px; font-style: italic; }
+  .dg .reward-lbl { fill: var(--venue); }
+  .dg .arrow { fill: none; stroke: var(--ink-2); stroke-width: 1.6; }
+  .dg .arrow.rl { stroke: var(--venue); }
+  .dg .arrow.freeze { stroke: var(--accent); stroke-dasharray: 5 4; }
+  .dg .head { fill: var(--ink-2); }
+  .dg .head.rl { fill: var(--venue); }
+  .dg .head.freeze { fill: var(--accent); }
+  .dg .tag-c { fill: var(--c-col); } .dg .tag-t { fill: var(--c-tbl); }
+  .dg .tag-f { fill: var(--c-trf); } .dg .tag-a { fill: var(--c-agg); }
+  .dg .tag-txt { fill: var(--bg); font-size: 11px; font-weight: 800; text-anchor: middle; }
+  figure.framework figcaption { color: var(--ink-2); font-size: 0.9rem; margin-top: 8px; }
+
+  /* reward */
+  .formula {
+    margin: 12px 0; padding: 12px 14px; background: var(--code-bg); border-radius: 4px;
+    font-family: "Times New Roman", Georgia, serif; font-size: 1.08rem; overflow-x: auto;
+  }
+  .formula .t { white-space: nowrap; }
+  @media (max-width: 560px) { pre.pipeline { font-size: 0.78em; } }
+  .formula i { font-style: italic; }
+  .callout { border-left: 4px solid var(--venue); padding: 2px 0 2px 12px; margin: 12px 0; }
+  .callout.fix { border-left-color: var(--accent); }
+  .callout b:first-child { color: var(--venue); }
+  .callout.fix b:first-child { color: var(--accent); }
+  .table-wrap { overflow-x: auto; margin: 12px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+  th, td { padding: 6px 10px; text-align: left; border-bottom: 1px solid var(--rule); }
+  th { font-weight: 700; border-bottom: 2px solid var(--ink-2); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* bar charts */
+  .chart { margin: 14px 0 6px; }
+  .bar-row { display: grid; grid-template-columns: minmax(0, 15em) 1fr; align-items: center; gap: 4px 12px; margin-bottom: 6px; }
+  .bar-row.gap { margin-top: 14px; }
+  .bar-label { text-align: right; font-size: 0.92rem; }
+  .bar-row.ours .bar-label { font-weight: 800; }
+  .track { position: relative; display: flex; align-items: center; height: 22px; }
+  .bar { height: 18px; border-radius: 0 4px 4px 0; background: var(--bar-other); min-width: 2px; }
+  .bar-value { margin-left: 8px; font-size: 0.88rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bar-row.ours .bar-value { font-weight: 800; }
+  .bar-row:hover .bar { filter: brightness(0.92); }
+  .axis { display: grid; grid-template-columns: minmax(0, 15em) 1fr; gap: 12px; color: var(--ink-2); font-size: 0.82rem; margin-top: 4px; }
+  .axis span:last-child { border-top: 1px solid var(--ink-2); padding-top: 4px; }
+  @media (max-width: 560px) {
+    .bar-row, .axis { grid-template-columns: 1fr; }
+    .bar-label { text-align: left; }
+    .axis span:first-child { display: none; }
+  }
+  ul.points { margin: 10px 0 0; padding-left: 1.2em; }
+  ul.points li { margin-bottom: 4px; }
+
+  /* bibtex */
+  .bib { position: relative; }
+  .bib pre { margin: 0; padding: 14px; padding-right: 76px; background: var(--code-bg); border-radius: 4px; overflow-x: auto; line-height: 1.45; }
+  .copy {
+    position: absolute; top: 8px; right: 8px; padding: 4px 10px; border-radius: 999px;
+    border: 1.5px solid var(--ink); background: var(--bg); color: var(--ink);
+    font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+  }
+  .copy:hover { background: var(--surface); }
+
+  footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--rule); color: var(--ink-2); font-size: 0.9rem; }
   footer a { color: var(--accent); }
 </style>
 </head>
@@ -87,7 +208,6 @@
     <li><a href="https://arxiv.org/abs/2612.00941"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>arXiv</a></li>
     <li><a href="https://neurips.cc/virtual/2026/loc/sydney/160052"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="12" rx="1"/><path d="M12 15v3M8 21l4-3 4 3M7 7h6M7 11h10"/></svg>NeurIPS</a></li>
     <li><a href="https://github.com/YIWEI-CHEN/lineage-lm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>Code</a></li>
-    <li><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>Model <small>soon</small></span></li>
   </ul>
 
   <section class="tldr" aria-labelledby="tldr-label">
@@ -97,11 +217,279 @@
       nearly <b>triples</b> a text-to-SQL agent&rsquo;s accuracy.</p>
   </section>
 
-  <p class="soon">The full project page, code, and model checkpoint are on the way.</p>
+  <!-- ============================================================ abstract -->
+  <section class="part" id="abstract" aria-labelledby="h-abstract">
+    <h2 id="h-abstract">Abstract</h2>
+    <p>Enterprise data pipelines encode operational knowledge in multilingual scripts, yet coding and
+      data agents struggle to recover the long-range dependencies, transformations, and aggregations
+      needed to interpret derived columns. We present a compact-model framework that converts production
+      pipeline code into target-specific schema lineage for downstream agents. GPT-4.1 transforms expert
+      annotations into reasoning traces and structured answers. Traces whose final answers score above
+      0.95 under the Schema Lineage Composite Evaluation (SLiCE) are used for supervised fine-tuning of
+      Qwen2.5-Coder-7B, followed by group relative policy optimization with Graded SLiCE, a reward that
+      retains hard validity constraints while providing component-level partial credit. The resulting 7B
+      model reaches GPT-4o-level pipeline-macro SLiCE (0.5843 vs. 0.5764) under the same evaluator.
+      Supplying its lineage to a text-to-SQL agent increases execution accuracy on lineage-dependent
+      questions from 27.4% with matched metadata but no lineage to 75.0%. These results show that a
+      compact, locally deployable task-specialized model can recover structured knowledge from enterprise
+      code and make it useful to downstream agents.</p>
+  </section>
+
+  <!-- ============================================================ task -->
+  <section class="part" id="task" aria-labelledby="h-task">
+    <h2 id="h-task">The task: target-specific schema lineage</h2>
+    <p>Agents need the business logic behind a derived column, but that logic is spread across
+      multi-stage, multilingual pipeline scripts. Given a pipeline <i>P</i> and one target column
+      <i>y</i>, the model recovers its lineage <i>L</i>(<i>P</i>, <i>y</i>) = (<b style="color:var(--c-col)">C</b>,
+      <b style="color:var(--c-tbl)">T</b>, <b style="color:var(--c-trf)">F</b>, <b style="color:var(--c-agg)">A</b>):</p>
+<pre class="pipeline"><span class="cm">-- stage 1 (Spark SQL) -&gt; orders_clean</span>
+SELECT o.order_id, o.cust_id, o.ship_region,
+       o.gross_amt - COALESCE(r.refund_amt, 0) AS net_amt
+FROM sales.orders o
+LEFT JOIN sales.refunds r ON o.order_id = r.order_id
+<span class="cm"># stage 2 (PySpark) -&gt; customer_revenue</span>
+out = orders_clean.groupBy("cust_id") \
+        .agg(F.sum("net_amt").alias("net_revenue"))</pre>
+    <div class="target"><span>Target <i>y</i> = <code>customer_revenue.net_revenue</code></span><span class="note">synthetic example</span></div>
+    <ul class="lineage">
+      <li><span class="tag" style="background:var(--c-col)">C</span><span class="name">source columns</span><span class="val"><code>orders.gross_amt</code>, <code>refunds.refund_amt</code></span></li>
+      <li><span class="tag" style="background:var(--c-tbl)">T</span><span class="name">source tables</span><span class="val"><code>sales.orders</code>, <code>sales.refunds</code></span></li>
+      <li><span class="tag" style="background:var(--c-trf)">F</span><span class="name">transformations</span><span class="val">join on <code>order_id</code>; <code>gross_amt - COALESCE(refund_amt, 0)</code></span></li>
+      <li><span class="tag" style="background:var(--c-agg)">A</span><span class="name">aggregation</span><span class="val"><code>SUM(net_amt)</code> by <code>cust_id</code></span></li>
+    </ul>
+    <p class="note" style="margin-top:10px"><code>ship_region</code> never reaches <i>y</i>, so it is excluded.</p>
+  </section>
+
+  <!-- ============================================================ method -->
+  <section class="part" id="method" aria-labelledby="h-method">
+    <h2 id="h-method">Method</h2>
+    <figure class="framework">
+      <!-- wide layout: two horizontal lanes -->
+      <svg class="dg dg-wide" viewBox="0 0 820 352" role="img" aria-labelledby="dgw-title">
+        <title id="dgw-title">Framework. Training: train pipelines with expert lineage go to GPT-4.1 trace synthesis, a SLiCE filter above 0.95, SFT with LoRA on Qwen2.5-Coder-7B, then GRPO with the Graded SLiCE reward. The model is frozen. Evaluation: an unseen pipeline goes to the frozen 7B model, which outputs structured lineage; the lineage is scored against expert lineage with SLiCE and given to a SQL agent, measured by DuckDB execution accuracy.</title>
+        <defs>
+          <marker id="w-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0 0L10 5L0 10z"/></marker>
+          <marker id="w-ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head rl" d="M0 0L10 5L0 10z"/></marker>
+          <marker id="w-ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head freeze" d="M0 0L10 5L0 10z"/></marker>
+        </defs>
+
+        <!-- training lane -->
+        <rect class="lane" x="0.5" y="0.5" width="819" height="170" rx="10"/>
+        <text class="lane-label" x="16" y="24">TRAINING</text>
+        <rect class="node" x="16" y="44" width="128" height="56" rx="6"/>
+        <text class="t" x="80" y="68">Train pipelines</text><text class="s" x="80" y="86">+ expert lineage</text>
+        <rect class="node" x="172" y="44" width="124" height="56" rx="6"/>
+        <text class="t" x="234" y="68">GPT-4.1</text><text class="s" x="234" y="86">reasoning traces</text>
+        <rect class="node" x="324" y="44" width="116" height="56" rx="6"/>
+        <text class="t" x="382" y="68">SLiCE filter</text><text class="s" x="382" y="86">keep &gt; 0.95</text>
+        <rect class="node" x="468" y="44" width="150" height="56" rx="6"/>
+        <text class="t" x="543" y="68">SFT (LoRA)</text><text class="s" x="543" y="86">Qwen2.5-Coder-7B</text>
+        <rect class="node model" x="646" y="44" width="120" height="56" rx="6"/>
+        <text class="t" x="706" y="68">GRPO</text><text class="s" x="706" y="86">policy update</text>
+        <path class="arrow" d="M144 72H170" marker-end="url(#w-ah)"/>
+        <path class="arrow" d="M296 72H322" marker-end="url(#w-ah)"/>
+        <path class="arrow" d="M440 72H466" marker-end="url(#w-ah)"/>
+        <path class="arrow" d="M618 72H644" marker-end="url(#w-ah)"/>
+        <rect class="node reward" x="626" y="126" width="160" height="34" rx="6"/>
+        <text class="t" x="706" y="148">Graded SLiCE reward</text>
+        <path class="arrow rl" d="M690 100V124" marker-end="url(#w-ahr)"/>
+        <path class="arrow rl" d="M722 126V102" marker-end="url(#w-ahr)"/>
+        <text class="lbl reward-lbl" x="684" y="117" text-anchor="end">rollouts</text>
+        <text class="lbl reward-lbl" x="728" y="117">reward</text>
+
+        <!-- evaluation lane -->
+        <rect class="lane" x="0.5" y="200.5" width="819" height="150" rx="10"/>
+        <text class="lane-label" x="16" y="224">EVALUATION ON UNSEEN PIPELINES</text>
+        <rect class="node" x="16" y="242" width="128" height="56" rx="6"/>
+        <text class="t" x="80" y="266">Unseen pipeline</text><text class="s" x="80" y="284">script + target column</text>
+        <rect class="node model" x="178" y="242" width="144" height="56" rx="6"/>
+        <text class="t" x="250" y="266">7B lineage model</text><text class="s" x="250" y="284">frozen, runs locally</text>
+        <rect class="node" x="356" y="242" width="156" height="56" rx="6"/>
+        <text class="t" x="434" y="264">Structured lineage</text>
+        <rect class="tag-c" x="386" y="273" width="18" height="18" rx="3"/><text class="tag-txt" x="395" y="286">C</text>
+        <rect class="tag-t" x="412" y="273" width="18" height="18" rx="3"/><text class="tag-txt" x="421" y="286">T</text>
+        <rect class="tag-f" x="438" y="273" width="18" height="18" rx="3"/><text class="tag-txt" x="447" y="286">F</text>
+        <rect class="tag-a" x="464" y="273" width="18" height="18" rx="3"/><text class="tag-txt" x="473" y="286">A</text>
+        <path class="arrow" d="M144 270H176" marker-end="url(#w-ah)"/>
+        <path class="arrow" d="M322 270H354" marker-end="url(#w-ah)"/>
+        <rect class="node" x="560" y="222" width="190" height="34" rx="6"/>
+        <text class="t" x="655" y="244">SLiCE vs. expert lineage</text>
+        <rect class="node" x="560" y="284" width="110" height="34" rx="6"/>
+        <text class="t" x="615" y="306">SQL agent</text>
+        <rect class="node" x="694" y="284" width="110" height="34" rx="6"/>
+        <text class="t" x="749" y="306">DuckDB EX</text>
+        <path class="arrow" d="M512 270H536V239H558" marker-end="url(#w-ah)"/>
+        <path class="arrow" d="M536 270V301H558" marker-end="url(#w-ah)"/>
+        <path class="arrow" d="M670 301H692" marker-end="url(#w-ah)"/>
+
+        <!-- freeze: the trained model moves to evaluation -->
+        <path class="arrow freeze" d="M766 72H800V186H250V238" marker-end="url(#w-ahf)"/>
+        <text class="lbl" x="520" y="182" text-anchor="middle">freeze the trained 7B model</text>
+      </svg>
+
+      <!-- tall layout for phones: lanes stacked vertically -->
+      <svg class="dg dg-tall" viewBox="0 0 340 732" role="img" aria-labelledby="dgt-title">
+        <title id="dgt-title">Framework, vertical layout. Training: train pipelines with expert lineage, GPT-4.1 reasoning traces, SLiCE filter above 0.95, SFT with LoRA on Qwen2.5-Coder-7B, then GRPO with the Graded SLiCE reward. The model is frozen. Evaluation: unseen pipeline, frozen 7B model, structured lineage, then SLiCE against expert lineage and a SQL agent measured by DuckDB execution accuracy.</title>
+        <defs>
+          <marker id="t-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0 0L10 5L0 10z"/></marker>
+          <marker id="t-ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head rl" d="M0 0L10 5L0 10z"/></marker>
+          <marker id="t-ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head freeze" d="M0 0L10 5L0 10z"/></marker>
+        </defs>
+
+        <rect class="lane" x="0.5" y="0.5" width="339" height="380" rx="10"/>
+        <text class="lane-label" x="14" y="22">TRAINING</text>
+        <rect class="node" x="70" y="38" width="200" height="46" rx="6"/>
+        <text class="t" x="170" y="58">Train pipelines</text><text class="s" x="170" y="75">+ expert lineage</text>
+        <rect class="node" x="70" y="108" width="200" height="46" rx="6"/>
+        <text class="t" x="170" y="128">GPT-4.1</text><text class="s" x="170" y="145">reasoning traces</text>
+        <rect class="node" x="70" y="178" width="200" height="46" rx="6"/>
+        <text class="t" x="170" y="198">SLiCE filter</text><text class="s" x="170" y="215">keep &gt; 0.95</text>
+        <rect class="node" x="70" y="248" width="200" height="46" rx="6"/>
+        <text class="t" x="170" y="268">SFT (LoRA)</text><text class="s" x="170" y="285">Qwen2.5-Coder-7B</text>
+        <rect class="node model" x="24" y="318" width="140" height="46" rx="6"/>
+        <text class="t" x="94" y="338">GRPO</text><text class="s" x="94" y="355">policy update</text>
+        <rect class="node reward" x="196" y="318" width="130" height="46" rx="6"/>
+        <text class="t" x="261" y="338">Graded SLiCE</text><text class="s" x="261" y="355">reward</text>
+        <path class="arrow" d="M170 84V106" marker-end="url(#t-ah)"/>
+        <path class="arrow" d="M170 154V176" marker-end="url(#t-ah)"/>
+        <path class="arrow" d="M170 224V246" marker-end="url(#t-ah)"/>
+        <path class="arrow" d="M170 294V306H94V316" marker-end="url(#t-ah)"/>
+        <path class="arrow rl" d="M164 333H194" marker-end="url(#t-ahr)"/>
+        <path class="arrow rl" d="M196 350H166" marker-end="url(#t-ahr)"/>
+
+        <rect class="lane" x="0.5" y="400.5" width="339" height="330" rx="10"/>
+        <text class="lane-label" x="24" y="422">EVALUATION ON UNSEEN PIPELINES</text>
+        <rect class="node" x="70" y="436" width="200" height="46" rx="6"/>
+        <text class="t" x="170" y="456">Unseen pipeline</text><text class="s" x="170" y="473">script + target column</text>
+        <rect class="node model" x="70" y="506" width="200" height="46" rx="6"/>
+        <text class="t" x="170" y="526">7B lineage model</text><text class="s" x="170" y="543">frozen, runs locally</text>
+        <rect class="node" x="70" y="576" width="200" height="54" rx="6"/>
+        <text class="t" x="170" y="596">Structured lineage</text>
+        <rect class="tag-c" x="122" y="605" width="18" height="18" rx="3"/><text class="tag-txt" x="131" y="618">C</text>
+        <rect class="tag-t" x="148" y="605" width="18" height="18" rx="3"/><text class="tag-txt" x="157" y="618">T</text>
+        <rect class="tag-f" x="174" y="605" width="18" height="18" rx="3"/><text class="tag-txt" x="183" y="618">F</text>
+        <rect class="tag-a" x="200" y="605" width="18" height="18" rx="3"/><text class="tag-txt" x="209" y="618">A</text>
+        <path class="arrow" d="M170 482V504" marker-end="url(#t-ah)"/>
+        <path class="arrow" d="M170 552V574" marker-end="url(#t-ah)"/>
+        <rect class="node" x="14" y="662" width="150" height="46" rx="6"/>
+        <text class="t" x="89" y="682">SLiCE vs.</text><text class="s" x="89" y="699">expert lineage</text>
+        <rect class="node" x="176" y="662" width="150" height="46" rx="6"/>
+        <text class="t" x="251" y="682">SQL agent</text><text class="s" x="251" y="699">DuckDB EX</text>
+        <path class="arrow" d="M170 630V646H89V660" marker-end="url(#t-ah)"/>
+        <path class="arrow" d="M170 646H251V660" marker-end="url(#t-ah)"/>
+
+        <!-- freeze: drawn last so the lanes do not cover it -->
+        <path class="arrow freeze" d="M24 341H10V529H68" marker-end="url(#t-ahf)"/>
+        <text class="lbl" x="16" y="395">freeze</text>
+      </svg>
+      <figcaption>GPT-4.1 turns expert lineage into reasoning traces; traces scoring SLiCE &gt; 0.95 train
+        Qwen2.5-Coder-7B with LoRA SFT, then GRPO with the Graded SLiCE reward. The frozen 7B model runs on
+        unseen pipelines, and its lineage is scored against expert lineage and given to a SQL agent.</figcaption>
+    </figure>
+
+    <h3>Key idea: the Graded SLiCE reward</h3>
+    <p>SLiCE scores a predicted lineage in [0, 1]. Format and source columns act as hard gates:</p>
+    <div class="formula"><span class="t">SLiCE = <i>M</i><sub>fmt</sub> &middot; <i>M</i><sub>src</sub> &middot;</span> <span class="t">(0.4 <i>M</i><sub>tbl</sub> + 0.4 <i>M</i><sub>trf</sub> + 0.2 <i>M</i><sub>agg</sub>),</span> <span class="t"><i>M</i><sub>fmt</sub>, <i>M</i><sub>src</sub> &isin; {0, 1}</span></div>
+    <p class="callout"><b>Problem.</b> One missing source column sets <i>M</i><sub>src</sub> = 0. In a GRPO group of
+      partly-right rollouts, every rollout scores 0, so the advantage is zero and there is no learning signal.</p>
+    <p class="callout fix"><b>Fix.</b> Keep the hard format check, and give credit by source-column F1 <i>s</i>.
+      Scaling the semantic term <i>B</i> by <i>s</i> denies credit to wrong sources:</p>
+    <div class="formula"><span class="t"><i>R</i><sub>graded</sub> = 0</span> if the format is invalid; otherwise <span class="t"><i>R</i><sub>graded</sub> = 0.15 + 0.25 <i>s</i> + 0.60 <i>s</i> <i>B</i></span></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Illustrative rollout</th><th class="num">SLiCE</th><th class="num">Graded</th></tr></thead>
+        <tbody>
+          <tr><td>Unparseable answer</td><td class="num">0</td><td class="num">0</td></tr>
+          <tr><td>Valid, wrong sources (<i>s</i> = 0)</td><td class="num">0</td><td class="num">0.150</td></tr>
+          <tr><td>Half the sources (<i>s</i> = 0.5, <i>B</i> = 0.6)</td><td class="num">0</td><td class="num">0.455</td></tr>
+          <tr><td>Most sources (<i>s</i> = 0.8, <i>B</i> = 0.7)</td><td class="num">0</td><td class="num">0.686</td></tr>
+          <tr><td>Fully correct (<i>s</i> = 1, <i>B</i> = 1)</td><td class="num">1</td><td class="num">1.000</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Graded SLiCE is only the training reward; every reported score uses the original SLiCE.</p>
+  </section>
+
+  <!-- ============================================================ results -->
+  <section class="part" id="results" aria-labelledby="h-results">
+    <h2 id="h-results">Results</h2>
+    <p class="note">All results are on 7 pipelines unseen in training (195 target columns).</p>
+
+    <h3>The 7B specialist reaches GPT-4o level</h3>
+    <div class="chart" role="img" aria-label="Pipeline-macro SLiCE by model. Our 7B model with Graded SLiCE GRPO scores 0.584, GPT-4o 0.576.">
+      <div class="bar-row"><span class="bar-label">Qwen2.5-Coder-7B (base)</span><span class="track"><span class="bar" style="width:17.40%;background:var(--bar-ours-2)"></span><span class="bar-value">0.139</span></span></div>
+      <div class="bar-row"><span class="bar-label">+ SFT</span><span class="track"><span class="bar" style="width:65.41%;background:var(--bar-ours-2)"></span><span class="bar-value">0.523</span></span></div>
+      <div class="bar-row"><span class="bar-label">+ SLiCE GRPO</span><span class="track"><span class="bar" style="width:69.56%;background:var(--bar-ours-2)"></span><span class="bar-value">0.556</span></span></div>
+      <div class="bar-row ours"><span class="bar-label">+ Graded SLiCE GRPO (ours)</span><span class="track"><span class="bar" style="width:73.04%;background:var(--bar-ours)"></span><span class="bar-value">0.584</span></span></div>
+      <div class="bar-row gap"><span class="bar-label">Qwen3.6-27B</span><span class="track"><span class="bar" style="width:84.23%"></span><span class="bar-value">0.674</span></span></div>
+      <div class="bar-row"><span class="bar-label">Devstral-Small-2-24B</span><span class="track"><span class="bar" style="width:76.33%"></span><span class="bar-value">0.611</span></span></div>
+      <div class="bar-row"><span class="bar-label">GPT-5.6 Sol Medium</span><span class="track"><span class="bar" style="width:76.16%"></span><span class="bar-value">0.609</span></span></div>
+      <div class="bar-row"><span class="bar-label">GPT-4o</span><span class="track"><span class="bar" style="width:72.05%;background:var(--bar-ref)"></span><span class="bar-value">0.576</span></span></div>
+      <div class="bar-row"><span class="bar-label">Gemma-4-12B</span><span class="track"><span class="bar" style="width:66.55%"></span><span class="bar-value">0.532</span></span></div>
+      <div class="bar-row"><span class="bar-label">Qwen2.5-Coder-32B</span><span class="track"><span class="bar" style="width:59.29%"></span><span class="bar-value">0.474</span></span></div>
+      <div class="axis"><span></span><span>Pipeline-macro SLiCE (0 to 0.8)</span></div>
+    </div>
+    <ul class="points">
+      <li>SFT gives the big jump (0.139 &rarr; 0.523); Graded SLiCE GRPO reaches <b>0.584</b>.</li>
+      <li>Beats Qwen2.5-Coder-32B and is on par with GPT-4o.</li>
+      <li>Larger open models (Devstral-24B, Qwen3.6-27B) still score higher: the parity is task-specific.</li>
+    </ul>
+
+    <h3>Its lineage makes a SQL agent reliable</h3>
+    <p class="note">Each lineage source is frozen and given to the same GPT-5.6 Sol Medium SQL agent with the
+      same metadata. Execution accuracy (EX) on DuckDB; 7 pipelines &times; 4 questions &times; 3 runs.</p>
+    <div class="chart" role="img" aria-label="Text-to-SQL execution accuracy by lineage source. No lineage 27.4%, our lineage 75.0%, expert lineage 100%.">
+      <div class="bar-row"><span class="bar-label">No lineage (metadata only)</span><span class="track"><span class="bar" style="width:23.29%"></span><span class="bar-value">27.4%</span></span></div>
+      <div class="bar-row"><span class="bar-label">SFT lineage</span><span class="track"><span class="bar" style="width:61.71%;background:var(--bar-ours-2)"></span><span class="bar-value">72.6%</span></span></div>
+      <div class="bar-row"><span class="bar-label">SLiCE-GRPO lineage</span><span class="track"><span class="bar" style="width:59.67%;background:var(--bar-ours-2)"></span><span class="bar-value">70.2%</span></span></div>
+      <div class="bar-row ours"><span class="bar-label">Graded-SLiCE-GRPO lineage</span><span class="track"><span class="bar" style="width:63.75%;background:var(--bar-ours)"></span><span class="bar-value">75.0%</span></span></div>
+      <div class="bar-row"><span class="bar-label">Expert lineage (upper bound)</span><span class="track"><span class="bar" style="width:85.00%;background:var(--bar-expert)"></span><span class="bar-value">100%</span></span></div>
+      <div class="axis"><span></span><span>Execution accuracy (EX, 0 to 100%)</span></div>
+    </div>
+    <ul class="points">
+      <li>EX rises from <b>27.4% to 75.0%</b> over metadata alone.</li>
+      <li>Silent errors (SQL that runs but is wrong) fall from <b>72.6% to 25.0%</b>.</li>
+      <li>Expert lineage reaches 100%, so the lineage producer is still the bottleneck.</li>
+    </ul>
+  </section>
+
+  <!-- ============================================================ bibtex -->
+  <section class="part" id="citation" aria-labelledby="h-citation">
+    <h2 id="h-citation">BibTeX</h2>
+    <div class="bib">
+<pre id="bibtex">@misc{chen2026lineagelm,
+  title         = {From Enterprise Pipelines to Agent Context: Distilling Compact Models for Schema Lineage},
+  author        = {Yi-Wei Chen and Jiaqi Yin and Meng-Lung Lee and Xiya Liu},
+  year          = {2026},
+  eprint        = {2612.00941},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2612.00941}
+}</pre>
+      <button class="copy" type="button" id="copy-bib">Copy</button>
+    </div>
+  </section>
 
   <footer>
     Questions or feedback? <a href="https://github.com/YIWEI-CHEN/lineage-lm/issues">Open an issue on GitHub</a>.
   </footer>
 </main>
+<script>
+  (function () {
+    var btn = document.getElementById("copy-bib");
+    var text = document.getElementById("bibtex").textContent;
+    function done(label) {
+      btn.textContent = label;
+      setTimeout(function () { btn.textContent = "Copy"; }, 1600);
+    }
+    btn.addEventListener("click", function () {
+      try {
+        navigator.clipboard.writeText(text).then(function () { done("Copied"); }, function () { done("Select & copy"); });
+      } catch (e) {
+        done("Select & copy");
+      }
+    });
+  })();
+</script>
 </body>
 </html>
