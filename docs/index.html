@@ -119,6 +119,8 @@
 
   /* framework diagram: one wide and one tall drawing, switched by width */
   figure.framework { margin: 16px 0 8px; }
+  figure.framework.overview { margin: 32px 0 0; }
+  #method h3:first-of-type { margin-top: 0; }
   .dg { display: block; width: 100%; height: auto; font-family: inherit; }
   .dg-tall { display: none; max-width: 380px; margin: 0 auto; }
   @media (max-width: 640px) { .dg-wide { display: none; } .dg-tall { display: block; } }
@@ -217,53 +219,8 @@
       nearly <b>triples</b> a text-to-SQL agent&rsquo;s accuracy.</p>
   </section>
 
-  <!-- ============================================================ abstract -->
-  <section class="part" id="abstract" aria-labelledby="h-abstract">
-    <h2 id="h-abstract">Abstract</h2>
-    <p>Enterprise data pipelines encode operational knowledge in multilingual scripts, yet coding and
-      data agents struggle to recover the long-range dependencies, transformations, and aggregations
-      needed to interpret derived columns. We present a compact-model framework that converts production
-      pipeline code into target-specific schema lineage for downstream agents. GPT-4.1 transforms expert
-      annotations into reasoning traces and structured answers. Traces whose final answers score above
-      0.95 under the Schema Lineage Composite Evaluation (SLiCE) are used for supervised fine-tuning of
-      Qwen2.5-Coder-7B, followed by group relative policy optimization with Graded SLiCE, a reward that
-      retains hard validity constraints while providing component-level partial credit. The resulting 7B
-      model reaches GPT-4o-level pipeline-macro SLiCE (0.5843 vs. 0.5764) under the same evaluator.
-      Supplying its lineage to a text-to-SQL agent increases execution accuracy on lineage-dependent
-      questions from 27.4% with matched metadata but no lineage to 75.0%. These results show that a
-      compact, locally deployable task-specialized model can recover structured knowledge from enterprise
-      code and make it useful to downstream agents.</p>
-  </section>
-
-  <!-- ============================================================ task -->
-  <section class="part" id="task" aria-labelledby="h-task">
-    <h2 id="h-task">The task: target-specific schema lineage</h2>
-    <p>Agents need the business logic behind a derived column, but that logic is spread across
-      multi-stage, multilingual pipeline scripts. Given a pipeline <i>P</i> and one target column
-      <i>y</i>, the model recovers its lineage <i>L</i>(<i>P</i>, <i>y</i>) = (<b style="color:var(--c-col)">C</b>,
-      <b style="color:var(--c-tbl)">T</b>, <b style="color:var(--c-trf)">F</b>, <b style="color:var(--c-agg)">A</b>):</p>
-<pre class="pipeline"><span class="cm">-- stage 1 (Spark SQL) -&gt; orders_clean</span>
-SELECT o.order_id, o.cust_id, o.ship_region,
-       o.gross_amt - COALESCE(r.refund_amt, 0) AS net_amt
-FROM sales.orders o
-LEFT JOIN sales.refunds r ON o.order_id = r.order_id
-<span class="cm"># stage 2 (PySpark) -&gt; customer_revenue</span>
-out = orders_clean.groupBy("cust_id") \
-        .agg(F.sum("net_amt").alias("net_revenue"))</pre>
-    <div class="target"><span>Target <i>y</i> = <code>customer_revenue.net_revenue</code></span><span class="note">synthetic example</span></div>
-    <ul class="lineage">
-      <li><span class="tag" style="background:var(--c-col)">C</span><span class="name">source columns</span><span class="val"><code>orders.gross_amt</code>, <code>refunds.refund_amt</code></span></li>
-      <li><span class="tag" style="background:var(--c-tbl)">T</span><span class="name">source tables</span><span class="val"><code>sales.orders</code>, <code>sales.refunds</code></span></li>
-      <li><span class="tag" style="background:var(--c-trf)">F</span><span class="name">transformations</span><span class="val">join on <code>order_id</code>; <code>gross_amt - COALESCE(refund_amt, 0)</code></span></li>
-      <li><span class="tag" style="background:var(--c-agg)">A</span><span class="name">aggregation</span><span class="val"><code>SUM(net_amt)</code> by <code>cust_id</code></span></li>
-    </ul>
-    <p class="note" style="margin-top:10px"><code>ship_region</code> never reaches <i>y</i>, so it is excluded.</p>
-  </section>
-
-  <!-- ============================================================ method -->
-  <section class="part" id="method" aria-labelledby="h-method">
-    <h2 id="h-method">Method</h2>
-    <figure class="framework">
+  <!-- ============================================================ overview figure -->
+    <figure class="framework overview" aria-label="Framework overview">
       <!-- wide layout: two horizontal lanes -->
       <svg class="dg dg-wide" viewBox="0 0 820 352" role="img" aria-labelledby="dgw-title">
         <title id="dgw-title">Framework. Training: train pipelines with expert lineage go to GPT-4.1 trace synthesis, a SLiCE filter above 0.95, SFT with LoRA on Qwen2.5-Coder-7B, then GRPO with the Graded SLiCE reward. The model is frozen. Evaluation: an unseen pipeline goes to the frozen 7B model, which outputs structured lineage; the lineage is scored against expert lineage with SLiCE and given to a SQL agent, measured by DuckDB execution accuracy.</title>
@@ -387,6 +344,52 @@ out = orders_clean.groupBy("cust_id") \
         unseen pipelines, and its lineage is scored against expert lineage and given to a SQL agent.</figcaption>
     </figure>
 
+  <!-- ============================================================ abstract -->
+  <section class="part" id="abstract" aria-labelledby="h-abstract">
+    <h2 id="h-abstract">Abstract</h2>
+    <p>Enterprise data pipelines encode operational knowledge in multilingual scripts, yet coding and
+      data agents struggle to recover the long-range dependencies, transformations, and aggregations
+      needed to interpret derived columns. We present a compact-model framework that converts production
+      pipeline code into target-specific schema lineage for downstream agents. GPT-4.1 transforms expert
+      annotations into reasoning traces and structured answers. Traces whose final answers score above
+      0.95 under the Schema Lineage Composite Evaluation (SLiCE) are used for supervised fine-tuning of
+      Qwen2.5-Coder-7B, followed by group relative policy optimization with Graded SLiCE, a reward that
+      retains hard validity constraints while providing component-level partial credit. The resulting 7B
+      model reaches GPT-4o-level pipeline-macro SLiCE (0.5843 vs. 0.5764) under the same evaluator.
+      Supplying its lineage to a text-to-SQL agent increases execution accuracy on lineage-dependent
+      questions from 27.4% with matched metadata but no lineage to 75.0%. These results show that a
+      compact, locally deployable task-specialized model can recover structured knowledge from enterprise
+      code and make it useful to downstream agents.</p>
+  </section>
+
+  <!-- ============================================================ task -->
+  <section class="part" id="task" aria-labelledby="h-task">
+    <h2 id="h-task">Target-specific schema lineage</h2>
+    <p>Agents need the business logic behind a derived column, but that logic is spread across
+      multi-stage, multilingual pipeline scripts. Given a pipeline <i>P</i> and one target column
+      <i>y</i>, the model recovers its lineage <i>L</i>(<i>P</i>, <i>y</i>) = (<b style="color:var(--c-col)">C</b>,
+      <b style="color:var(--c-tbl)">T</b>, <b style="color:var(--c-trf)">F</b>, <b style="color:var(--c-agg)">A</b>):</p>
+<pre class="pipeline"><span class="cm">-- stage 1 (Spark SQL) -&gt; orders_clean</span>
+SELECT o.order_id, o.cust_id, o.ship_region,
+       o.gross_amt - COALESCE(r.refund_amt, 0) AS net_amt
+FROM sales.orders o
+LEFT JOIN sales.refunds r ON o.order_id = r.order_id
+<span class="cm"># stage 2 (PySpark) -&gt; customer_revenue</span>
+out = orders_clean.groupBy("cust_id") \
+        .agg(F.sum("net_amt").alias("net_revenue"))</pre>
+    <div class="target"><span>Target <i>y</i> = <code>customer_revenue.net_revenue</code></span><span class="note">synthetic example</span></div>
+    <ul class="lineage">
+      <li><span class="tag" style="background:var(--c-col)">C</span><span class="name">source columns</span><span class="val"><code>orders.gross_amt</code>, <code>refunds.refund_amt</code></span></li>
+      <li><span class="tag" style="background:var(--c-tbl)">T</span><span class="name">source tables</span><span class="val"><code>sales.orders</code>, <code>sales.refunds</code></span></li>
+      <li><span class="tag" style="background:var(--c-trf)">F</span><span class="name">transformations</span><span class="val">join on <code>order_id</code>; <code>gross_amt - COALESCE(refund_amt, 0)</code></span></li>
+      <li><span class="tag" style="background:var(--c-agg)">A</span><span class="name">aggregation</span><span class="val"><code>SUM(net_amt)</code> by <code>cust_id</code></span></li>
+    </ul>
+    <p class="note" style="margin-top:10px"><code>ship_region</code> never reaches <i>y</i>, so it is excluded.</p>
+  </section>
+
+  <!-- ============================================================ method -->
+  <section class="part" id="method" aria-labelledby="h-method">
+    <h2 id="h-method">Method</h2>
     <h3>Key idea: the Graded SLiCE reward</h3>
     <p>SLiCE scores a predicted lineage in [0, 1]. Format and source columns act as hard gates:</p>
     <div class="formula"><span class="t">SLiCE = <i>M</i><sub>fmt</sub> &middot; <i>M</i><sub>src</sub> &middot;</span> <span class="t">(0.4 <i>M</i><sub>tbl</sub> + 0.4 <i>M</i><sub>trf</sub> + 0.2 <i>M</i><sub>agg</sub>),</span> <span class="t"><i>M</i><sub>fmt</sub>, <i>M</i><sub>src</sub> &isin; {0, 1}</span></div>
